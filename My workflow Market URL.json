@@ -1,0 +1,302 @@
+{
+  "name": "My workflow Market URL",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message.text }} نکته : اگر کاربری ازت چیزی خواست نهایت تلاشت رو بکن ",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        320,
+        -16
+      ],
+      "id": "dba4e708-71e5-4e98-9e18-f65b4344105d",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "qwen35-9b:latest",
+        "options": {
+          "think": false,
+          "topK": 20,
+          "topP": 0.8,
+          "numCtx": 20000
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        160,
+        224
+      ],
+      "id": "3377273d-63bd-46df-8f28-1e7fa437ff1f",
+      "name": "Ollama Chat Model",
+      "credentials": {
+        "ollamaApi": {
+          "id": "A2uur2YTt7iuq2Dk",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.message.text }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        304,
+        224
+      ],
+      "id": "af13be3b-d9f3-4cc1-9b9d-538204cf4ce6",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -80,
+        144
+      ],
+      "id": "ffd33876-9e6b-47ac-bcfa-f95f281831d0",
+      "name": "Telegram Trigger",
+      "webhookId": "65f02a53-3aa2-42ed-848e-48f249ae414a",
+      "credentials": {
+        "telegramApi": {
+          "id": "86yEeDxWR2A9KyLZ",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -80,
+        -48
+      ],
+      "id": "c4d99ec6-45f4-444c-9049-c3997e4974e9",
+      "name": "When chat message received",
+      "webhookId": "e2ebff92-6b90-4728-bcd9-f93ce10541cb",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "=<i>{{ $json.output }}</i>",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        752,
+        32
+      ],
+      "id": "e7b8d513-876f-4fe0-96d9-97fdd2221df5",
+      "name": "Send a text message",
+      "webhookId": "31367617-c5b2-4e1a-bbaf-e248eac87ccd",
+      "credentials": {
+        "telegramApi": {
+          "id": "86yEeDxWR2A9KyLZ",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://api.coingecko.com/api/v3/coins/markets",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "vs_currency",
+              "value": "usd"
+            },
+            {
+              "name": "order",
+              "value": "market_cap_desc"
+            },
+            {
+              "name": "per_page",
+              "value": "10"
+            },
+            {
+              "name": "page",
+              "value": "1"
+            },
+            {
+              "name": "sparkline",
+              "value": "false"
+            },
+            {
+              "name": "price_change_percentage",
+              "value": "24h"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-cg-demo-api-key"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        464,
+        208
+      ],
+      "id": "f8e97a91-175f-4e12-ae74-0e72cdf731ee",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "url": "https://apiv2.nobitex.ir/market/stats",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "srcCurrency",
+              "value": "btc,eth,usdt,bnb,sol,xrp,doge,trx,ada,link,ltc"
+            },
+            {
+              "name": "dstCurrency",
+              "value": "rls"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "api_key",
+              "value": "="
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        640,
+        208
+      ],
+      "id": "e1a33e4a-34d8-44c5-9941-626eeccd192c",
+      "name": "HTTP Request1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "8584f0e1-5e48-4fa8-9bcd-e6bad11baa0e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "95d263f6eb4e08deb88ade6e25fb98f66ec3956ad326dbed2fea76226cd28f24"
+  },
+  "nodeGroups": [],
+  "id": "Ic5jt4hZQPZOAYiu",
+  "tags": []
+}

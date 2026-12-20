@@ -1,0 +1,286 @@
+{
+  "name": "My workflow AI Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        48,
+        -224
+      ],
+      "id": "5b000e9a-af5b-4402-af95-9984632bb597",
+      "name": "Telegram Trigger",
+      "webhookId": "19aae308-173f-41c5-b1cb-521788d1a48d",
+      "credentials": {
+        "telegramApi": {
+          "id": "86yEeDxWR2A9KyLZ",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message.text }}  و اگر کاربری سوال کرد از گوگل شیت استفاده کن",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        304,
+        -288
+      ],
+      "id": "4b491074-f89b-40ca-bfae-bc5f999a540e",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "qwen35-9b:latest",
+        "options": {
+          "think": false,
+          "topK": 20,
+          "topP": 0.9
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        240,
+        -64
+      ],
+      "id": "753e5b03-4888-4f5b-9152-4f4cea33a88b",
+      "name": "Ollama Chat Model",
+      "credentials": {
+        "ollamaApi": {
+          "id": "A2uur2YTt7iuq2Dk",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.message.text }}{{ $json.message.from.id }}",
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        400,
+        -64
+      ],
+      "id": "9b3e9b9c-3565-4005-8030-6cc6dfc2094f",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.from.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        672,
+        -224
+      ],
+      "id": "7370c166-abdb-4546-abb0-c216c8821e59",
+      "name": "Send a text message",
+      "webhookId": "ad0e3f9a-d38e-465f-a813-d562e57f0b87",
+      "credentials": {
+        "telegramApi": {
+          "id": "86yEeDxWR2A9KyLZ",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        48,
+        -48
+      ],
+      "id": "a9525ca4-8087-4efd-8a63-e8421319ccdd",
+      "name": "When chat message received",
+      "webhookId": "7ecff526-a684-4802-90bb-77dac07db47f",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "15u5ZKuW1oD2Ga-7bYMyOc7nYqCrx_QbWC0V8oUKGvaU",
+          "mode": "list",
+          "cachedResultName": "n8n",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15u5ZKuW1oD2Ga-7bYMyOc7nYqCrx_QbWC0V8oUKGvaU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 2050883638,
+          "mode": "list",
+          "cachedResultName": "message",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15u5ZKuW1oD2Ga-7bYMyOc7nYqCrx_QbWC0V8oUKGvaU/edit#gid=2050883638"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        560,
+        -64
+      ],
+      "id": "543c5d61-8211-451b-9f48-a458b07998b2",
+      "name": "Get row(s) in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ZtdjOhS2njvxelIU",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        672,
+        -416
+      ],
+      "id": "173683a7-6f98-4f53-998c-da9234ad47b0",
+      "name": "Send message1",
+      "webhookId": "9891b366-c3eb-49bf-a910-57a4861f95d2",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "updates": [
+          "messages"
+        ],
+        "options": {}
+      },
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "typeVersion": 1,
+      "position": [
+        48,
+        -400
+      ],
+      "id": "bf2cd65f-f9b7-4789-8e3a-200f276c5588",
+      "name": "WhatsApp Trigger",
+      "webhookId": "7f954eb6-ef91-4175-a8b7-005bc915f03d",
+      "disabled": true
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WhatsApp Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "8bee32bb-214b-4e7e-869b-a1a14f3fde52",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "95d263f6eb4e08deb88ade6e25fb98f66ec3956ad326dbed2fea76226cd28f24"
+  },
+  "nodeGroups": [],
+  "id": "cXRyxrfX2PywsWsk",
+  "tags": []
+}
